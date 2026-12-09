@@ -166,6 +166,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.emrserverless_applications : (
+        v.monitoring_configuration == null || (v.monitoring_configuration.prometheus_monitoring_configuration == null || (v.monitoring_configuration.prometheus_monitoring_configuration.remote_write_url == null || ((length(v.monitoring_configuration.prometheus_monitoring_configuration.remote_write_url) >= 1 && length(v.monitoring_configuration.prometheus_monitoring_configuration.remote_write_url) <= 10280))))
+      )
+    ])
+    error_message = "all of: must be between 1 and 10280 characters (1 further check(s) enforced by the provider, not mirrored here)"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.emrserverless_applications : (
         v.monitoring_configuration == null || (v.monitoring_configuration.s3_monitoring_configuration == null || (v.monitoring_configuration.s3_monitoring_configuration.log_uri == null || (length(v.monitoring_configuration.s3_monitoring_configuration.log_uri) >= 1 && length(v.monitoring_configuration.s3_monitoring_configuration.log_uri) <= 10280)))
       )
     ])
@@ -187,6 +195,6 @@ EOT
     ])
     error_message = "must be between 15 and 720"
   }
-  # Note: 7 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
